@@ -10,7 +10,7 @@ import { getBoard } from '../potluck/store';
 // Never put the home address on this page.
 export const prerender = false;
 
-let board: Board = { open: false, guests: [], entries: [] };
+let board: Board = { open: false, guests: [], kids: [], entries: [] };
 try {
   board = getBoard();
 } catch (error) {
@@ -21,7 +21,7 @@ Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
 
 const title = 'New Year’s Day potluck';
-const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what you’re bringing.';
+const description = 'Friday, January 1st, 2:00–8:00 p.m. See the menu and add what you’re bringing.';
 ---
 
 <!doctype html>
@@ -49,8 +49,10 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
         <div class="inner poster">
           <div>
             <p class="date">Friday, <br />January 1st</p>
-            <p class="time">2–8 p.m.</p>
-            <p>Come ring in the new year at Tom &amp; Lindsey’s. The address is in your email invite.</p>
+            <p class="time">2:00–8:00 p.m.</p>
+            <p>
+              Come ring in the new year and celebrate the holidays at Lindsey, Tom &amp; Noah’s.
+            </p>
           </div>
           <Toast />
         </div>
@@ -90,6 +92,18 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
                 </p>
               </div>
             </article>
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path
+                  d="M54 26h52v26a26 26 0 0 1-52 0zM54 32H36q0 26 22 30M106 32h18q0 26-22 30M80 78v18M66 96h28v10H66zM56 106h48v8H56zM80 34l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"
+                />
+              </svg>
+              <div>
+                <h3>Holiday games are back</h3>
+                <p>We’ll be playing again this year, and there will be prizes.</p>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -99,17 +113,32 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
           {
             board.guests.length > 0 && (
               <>
-                <h2>Guest list</h2>
+                <h2>
+                  Guest list <span>{board.guests.length + board.kids.length}</span>
+                </h2>
+                <h3>Adults</h3>
                 <ul>
                   {board.guests.map((name) => (
                     <li>{name}</li>
                   ))}
-                  <li>and all the kids</li>
                 </ul>
+                {board.kids.length > 0 && (
+                  <>
+                    <h3>Kids</h3>
+                    <ul>
+                      {board.kids.map((name) => (
+                        <li>{name}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </>
             )
           }
-          <p>See you on the 1st!</p>
+          <div class="bye">
+            <h2>See you on the 1st!</h2>
+            <p>If you have any questions, reach out to Tom/Mavo.</p>
+          </div>
         </div>
       </section>
     </main>
@@ -215,21 +244,22 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
 
   .notes {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 2.5rem 4rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 3rem;
     margin-top: 2rem;
   }
 
   article {
     display: grid;
-    grid-template-columns: clamp(6rem, 13vw, 10rem) minmax(0, 1fr);
-    align-items: start;
-    gap: 1.5rem;
+    align-content: start;
+    gap: 1.25rem;
   }
 
   article svg {
     display: block;
-    width: 100%;
+    width: 9rem;
+    max-width: 100%;
+    margin-left: -0.75rem;
     fill: none;
     stroke: var(--ink);
     stroke-width: 1.8;
@@ -262,12 +292,21 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
     padding-block: clamp(3rem, 7vw, 5rem);
   }
 
+  h2 span {
+    opacity: 0.6;
+  }
+
+  .guests h3 {
+    margin-top: 2rem;
+  }
+
+  /* Never more than five names across. */
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0 2rem;
     list-style: none;
-    margin: 1.75rem 0 0;
+    margin: 0.9rem 0 0;
     padding: 0;
     font-size: 1.25rem;
     font-weight: 500;
@@ -278,16 +317,32 @@ const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what y
     padding-block: 0.65rem;
   }
 
-  .guests p {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.1rem, 6vw, 3.5rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
+  .bye:not(:first-child) {
+    margin-top: 3.5rem;
   }
 
-  ul + p {
-    padding-top: 2.75rem;
+  .bye p {
+    margin: 0.75rem 0 0;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 860px) {
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    article {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+
+    article svg {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 700px) {

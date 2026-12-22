@@ -10,8 +10,8 @@ export interface Section {
   /** What Tom and Lindsey are making. */
   ours: { name: string; note?: string }[];
   /** The open spot shown until a guest adds a dish. Leave out if none is needed. */
-  open?: { ask: string; note: string };
-  /** How the "Still needed" line names this section. Leave out if it's optional. */
+  open?: { label: string; add: string; suggestion: string; alsoAdd?: string };
+  /** How the "Still needed" list names this section. Leave out if it's optional. */
   needed?: string;
   /** Finishes "Add another …" once the section has a dish. */
   another: string;
@@ -24,16 +24,24 @@ export const SECTIONS: Section[] = [
     id: 'appetizers',
     label: 'Appetizers & snacks',
     ours: [{ name: 'Charcuterie board', note: 'Prosciutto and cheese' }],
-    open: { ask: 'A dip or something to snack on', note: 'At least one needed' },
-    needed: 'an appetizer',
+    open: {
+      label: 'Needed',
+      add: 'Add your appetizer or snack',
+      suggestion: 'A dip or something to snack on',
+    },
+    needed: 'Appetizer or snack',
     another: 'appetizer',
   },
   {
     id: 'veg',
     label: 'Salads & vegetables',
     ours: [],
-    open: { ask: 'A salad or vegetable dish', note: 'At least one needed' },
-    needed: 'a salad or vegetable',
+    open: {
+      label: 'Needed',
+      add: 'Add your salad or vegetable',
+      suggestion: 'A green salad or a vegetable dish',
+    },
+    needed: 'Salad or vegetable',
     another: 'salad or vegetable',
   },
   {
@@ -46,16 +54,20 @@ export const SECTIONS: Section[] = [
     id: 'sides',
     label: 'Sides',
     ours: [{ name: 'Mashed potatoes' }],
-    open: { ask: 'Rolls, pasta salad or another starch', note: 'At least one needed' },
-    needed: 'a side',
+    open: {
+      label: 'Needed',
+      add: 'Add your side',
+      suggestion: 'Rolls, pasta salad or another starch',
+    },
+    needed: 'Side',
     another: 'side',
   },
   {
     id: 'dessert',
     label: 'Desserts',
     ours: [],
-    open: { ask: 'Something sweet', note: 'At least one needed' },
-    needed: 'a dessert',
+    open: { label: 'Needed', add: 'Add your dessert', suggestion: 'Something sweet, or fruit' },
+    needed: 'Dessert',
     another: 'dessert',
   },
   {
@@ -68,7 +80,12 @@ export const SECTIONS: Section[] = [
       },
       { name: 'Water and seltzer' },
     ],
-    open: { ask: 'Wine, if you’d like some', note: 'Optional' },
+    open: {
+      label: 'Wine (optional)',
+      add: 'Add your alcoholic drink',
+      suggestion: 'Wine, beer or something sparkling',
+      alsoAdd: 'Add another drink',
+    },
     another: 'drink',
   },
 ];
@@ -80,13 +97,15 @@ export interface Entry {
   guest: string;
   section: SectionId;
   dish: string;
-  /** True if it needs the oven or reheating. */
+  /** True if it needs reheating at the party. */
   heat: boolean;
 }
 
 export interface Board {
   /** False when the server has no guest list or nowhere lasting to save. */
   open: boolean;
+  /** Adults, who can add dishes. */
   guests: string[];
+  kids: string[];
   entries: Entry[];
 }

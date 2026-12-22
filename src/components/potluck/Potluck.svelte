@@ -17,11 +17,8 @@
   let saved = $state<{ section: SectionId; text: string } | null>(null);
 
   const dishesIn = (id: SectionId) => board.entries.filter((e) => e.section === id);
-  const listed = new Intl.ListFormat('en-US', { type: 'conjunction' });
   const stillNeeded = $derived(
-    listed.format(
-      SECTIONS.flatMap((s) => (s.needed && dishesIn(s.id).length === 0 ? [s.needed] : [])),
-    ),
+    SECTIONS.flatMap((s) => (s.needed && dishesIn(s.id).length === 0 ? [s.needed] : [])),
   );
 
   async function openLine(section: SectionId, entry?: Entry) {
@@ -127,7 +124,7 @@
     </label>
     <label class="check">
       <input type="checkbox" bind:checked={heat} />
-      Needs the oven or reheating
+      Needs reheating
     </label>
     <div class="actions">
       <button class="save" disabled={busy}>{busy ? 'Saving…' : editing?.id ? 'Save changes' : 'Add to the menu'}</button>
@@ -151,13 +148,20 @@
           {#if !board.open}
             Sign-ups open here soon. Until then, reply all to Tom’s email with what you’re bringing.
           {:else}
-            Here’s what we’re eating so far. Add what you’re bringing by Tuesday, December 29.
+            Add what you’re bringing by Tuesday, December 29th.
           {/if}
         </p>
         {#if board.open}
-          <p class="needed">
-            {stillNeeded ? `Still needed: ${stillNeeded}.` : 'Every course is covered. Extras are always welcome.'}
-          </p>
+          {#if stillNeeded.length}
+            <div class="needed">
+              <strong>Still needed</strong>
+              <ul>
+                {#each stillNeeded as item (item)}<li>{item}</li>{/each}
+              </ul>
+            </div>
+          {:else}
+            <p class="needed"><strong>Every course is covered. Extras are always welcome.</strong></p>
+          {/if}
         {/if}
       </header>
 
@@ -182,7 +186,7 @@
                   {:else}
                     <button class="line" onclick={() => openLine(section.id, entry)}>
                       <span class="dish">
-                        {entry.dish}{#if entry.heat}<small>Needs the oven or reheating</small>{/if}
+                        {entry.dish}{#if entry.heat}<small>Needs reheating</small>{/if}
                       </span>
                       <span class="dots"></span>
                       <span class="who">{entry.guest}<small class="edit">Edit</small></span>
@@ -194,16 +198,23 @@
                 <li>{@render form()}</li>
               {:else if section.open && dishes.length === 0}
                 <li>
-                  {#if board.open}
-                    <button class="spot add" onclick={() => openLine(section.id)}>
-                      <span>{section.open.ask}<small>{section.open.note}</small></span>
-                      <strong>Add yours</strong>
-                    </button>
-                  {:else}
-                    <div class="spot">
-                      <span>{section.open.ask}<small>{section.open.note}</small></span>
-                    </div>
-                  {/if}
+                  <div class="spot">
+                    <strong>{section.open.label}</strong>
+                    {#if board.open}
+                      <button class="link add" onclick={() => openLine(section.id)}>
+                        {section.open.add}
+                      </button>
+                      {#if section.open.alsoAdd}
+                        <button class="link" onclick={() => openLine(section.id)}>
+                          {section.open.alsoAdd}
+                        </button>
+                      {/if}
+                    {/if}
+                    <details>
+                      <summary>Suggestions</summary>
+                      {section.open.suggestion}
+                    </details>
+                  </div>
                 </li>
               {:else if board.open}
                 <li><button class="another add" onclick={() => openLine(section.id)}>
@@ -236,9 +247,15 @@
     font-size: 1.1rem;
   }
 
-  header .needed {
-    margin-top: 0.35rem;
-    font-weight: 700;
+  .needed {
+    margin-top: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .needed ul {
+    margin-top: 0.25rem;
+    padding-left: 1.25rem;
+    list-style: disc;
   }
 
   .course {
@@ -327,30 +344,65 @@
   }
 
   .spot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
     margin-block: 0.4rem;
-    padding: 0.85rem 1rem;
+    padding: 0.85rem 1rem 0.5rem;
     border: 1.5px dashed var(--ink);
-    background: none;
-    text-align: left;
-    font-size: 1.1rem;
-    line-height: 1.35;
   }
 
-  .spot strong {
-    flex: none;
+  .spot > strong {
+    display: block;
+  }
+
+  .link {
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--accent);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: left;
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
-  button.spot:hover {
-    background: #f8f6f0;
-    border-style: solid;
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  details {
+    color: var(--muted);
+    padding-bottom: 0.5rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  details[open] summary::after {
+    margin-top: 0.25rem;
+    transform: rotate(225deg);
   }
 
   .another {

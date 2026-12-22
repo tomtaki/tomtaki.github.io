@@ -24,10 +24,14 @@ const dataDir = () =>
   process.env.RAILWAY_VOLUME_MOUNT_PATH ||
   (import.meta.env.DEV ? '.data' : undefined);
 
-function guestList(): string[] {
-  const raw = process.env.POTLUCK_GUESTS ?? (import.meta.env.DEV ? 'Ana A, Ben B, Chris C, Dee D' : '');
+function names(raw = ''): string[] {
   return [...new Set(raw.split(',').map((name) => name.trim()).filter(Boolean))];
 }
+
+const guestList = () =>
+  names(process.env.POTLUCK_GUESTS ?? (import.meta.env.DEV ? 'Ana, Ben, Chris, Dee' : ''));
+const kidList = () =>
+  names(process.env.POTLUCK_KIDS ?? (import.meta.env.DEV ? 'Eli, Fay' : ''));
 
 function readEntries(dir: string): Entry[] {
   try {
@@ -55,8 +59,8 @@ function save(dir: string, entries: Entry[], change: object) {
 export function getBoard(): Board {
   const dir = dataDir();
   const guests = guestList();
-  if (!dir || guests.length === 0) return { open: false, guests: [], entries: [] };
-  return { open: true, guests, entries: readEntries(dir) };
+  if (!dir || guests.length === 0) return { open: false, guests: [], kids: [], entries: [] };
+  return { open: true, guests, kids: kidList(), entries: readEntries(dir) };
 }
 
 function openDir(): string {
