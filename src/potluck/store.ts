@@ -25,7 +25,7 @@ const dataDir = () =>
   (import.meta.env.DEV ? '.data' : undefined);
 
 function guestList(): string[] {
-  const raw = process.env.POTLUCK_GUESTS ?? (import.meta.env.DEV ? 'Ana, Ben, Chris, Dee' : '');
+  const raw = process.env.POTLUCK_GUESTS ?? (import.meta.env.DEV ? 'Ana A, Ben B, Chris C, Dee D' : '');
   return [...new Set(raw.split(',').map((name) => name.trim()).filter(Boolean))];
 }
 
@@ -68,7 +68,7 @@ function openDir(): string {
 }
 
 function parse(input: unknown): Omit<Entry, 'id'> {
-  const { guest, section, dish } = (input ?? {}) as Record<string, unknown>;
+  const { guest, section, dish, heat } = (input ?? {}) as Record<string, unknown>;
   if (typeof guest !== 'string' || !guestList().includes(guest)) {
     throw new PotluckError(400, 'Pick your name from the list.');
   }
@@ -80,7 +80,7 @@ function parse(input: unknown): Omit<Entry, 'id'> {
   if (text.length > DISH_MAX) {
     throw new PotluckError(400, `Keep it under ${DISH_MAX} characters.`);
   }
-  return { guest, section: section as SectionId, dish: text };
+  return { guest, section: section as SectionId, dish: text, heat: heat === true };
 }
 
 export function addEntry(input: unknown): Board {

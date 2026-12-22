@@ -21,7 +21,7 @@ Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
 
 const title = 'New Year’s Day potluck';
-const description = 'Friday, January 1, 2 to 8pm. See the menu and add what you’re bringing.';
+const description = 'Friday, January 1st, 2–8 p.m. See the menu and add what you’re bringing.';
 ---
 
 <!doctype html>
@@ -48,8 +48,8 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add what you�
       <div class="field">
         <div class="inner poster">
           <div>
-            <p class="date" aria-hidden="true">1.1.27</p>
-            <p class="when">Friday, January 1, 2 to 8pm</p>
+            <p class="date">Friday, <br />January 1st</p>
+            <p class="time">2–8 p.m.</p>
             <p>Come ring in the new year at Tom &amp; Lindsey’s. The address is in your email invite.</p>
           </div>
           <Toast />
@@ -60,27 +60,56 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add what you�
     <main>
       <Potluck client:load initial={board} />
 
-      <section class="details">
+      <section class="know">
         <div class="inner">
-          <h2>Before you come</h2>
-          <dl>
-            <div>
-              <dt>How much to make</dt>
-              <dd>About 10 to 12 small servings. With this many dishes, everyone takes a little of each.</dd>
-            </div>
-            <div>
-              <dt>Bring it ready to serve</dt>
-              <dd>Our oven will be busy, so pick something that’s good without reheating.</dd>
-            </div>
-            <div>
-              <dt>Secret New Year’s</dt>
-              <dd>
-                Bring a wrapped gift for the person you drew, $35 max. Haven’t drawn a name yet? Look for
-                the email from DrawNames.
-              </dd>
-            </div>
-          </dl>
-          <p class="bye">See you on the 1st!</p>
+          <h2>Good to know</h2>
+          <div class="notes">
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path d="M22 98h116M30 98q4 12 16 12h68q12 0 16-12M36 90a44 44 0 0 1 88 0zM52 84a29 29 0 0 1 20-21" />
+                <circle class="line" cx="80" cy="40" r="6" />
+              </svg>
+              <div>
+                <h3>Make 10 to 12 small servings</h3>
+                <p>With this many dishes, everyone takes a little of each.</p>
+              </div>
+            </article>
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path
+                  d="M40 62h80v50H40zM34 46h92v16H34zM73 46v66M87 46v66M80 46C62 46 46 38 52 26s26 2 28 20c2-18 22-32 28-20s-10 20-28 20z"
+                />
+              </svg>
+              <div>
+                <h3>Bring your Secret New Year’s gift</h3>
+                <p>
+                  Wrapped, $35 max, for the person you drew. Haven’t drawn a name yet? Look for the email
+                  from DrawNames.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="guests">
+        <div class="inner">
+          {
+            board.guests.length > 0 && (
+              <>
+                <h2>Guest list</h2>
+                <ul>
+                  {board.guests.map((name) => (
+                    <li>{name}</li>
+                  ))}
+                  <li>and all the kids</li>
+                </ul>
+              </>
+            )
+          }
+          <p>See you on the 1st!</p>
         </div>
       </section>
     </main>
@@ -165,47 +194,100 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add what you�
 
   .field .date {
     font-family: var(--font-display);
-    font-size: clamp(5rem, 13vw, 9.5rem);
-    font-weight: 200;
+    font-size: clamp(3rem, 7vw, 5.25rem);
+    font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.03em;
-    margin-left: -0.04em;
+    letter-spacing: -0.035em;
   }
 
-  .field .when {
-    margin-top: 1rem;
-    font-size: clamp(1.25rem, 3vw, 1.6rem);
+  .field .time {
+    margin-block: 0.9rem 0.6rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
     font-weight: 700;
+    line-height: 1.1;
   }
 
-  .details {
+  .know {
+    background: #fff;
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.5rem 4rem;
+    margin-top: 2rem;
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: clamp(6rem, 13vw, 10rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  article svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  article circle:not(.line) {
+    fill: var(--red);
+    stroke: none;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  article p {
+    margin: 0.6rem 0 0;
+    font-size: 1.1rem;
+  }
+
+  .guests {
     background: var(--green);
     color: var(--paper);
-    padding-block: 3.5rem 4.5rem;
+    padding-block: clamp(3rem, 7vw, 5rem);
   }
 
-  dl {
+  ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 1.5rem 3rem;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0 2rem;
+    list-style: none;
     margin: 1.75rem 0 0;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
   }
 
-  dt {
+  li {
     border-top: 1px solid #55635a;
-    padding-top: 0.65rem;
-    font-weight: 700;
+    padding-block: 0.65rem;
   }
 
-  dd {
+  .guests p {
     margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
 
-  .bye {
-    margin: 3rem 0 0;
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    letter-spacing: -0.02em;
+  ul + p {
+    padding-top: 2.75rem;
   }
 
   @media (max-width: 700px) {

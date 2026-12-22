@@ -42,7 +42,7 @@ the kit over one-off components. Interactive Svelte parts need a `client:` direc
 A one-off party page, unlisted and `noindex`. Guests claim dishes without signing in.
 - Menu, sections and copy: `src/potluck/menu.ts` and `src/pages/new-year.astro`. Saving: `src/potluck/store.ts`.
 - Sign-ups open only when the Railway service has both a volume (any mount path) and a
-  `POTLUCK_GUESTS` variable (comma-separated first names). Otherwise the page shows the
+  `POTLUCK_GUESTS` variable (comma-separated, first name and last initial). Otherwise the page shows the
   menu and asks guests to reply by email.
 - Dishes are in `potluck.json` on the volume; `potluck-log.jsonl` keeps every change.
 - This repo is public: never commit guest names or the home address.

@@ -80,6 +80,8 @@ export interface Entry {
   guest: string;
   section: SectionId;
   dish: string;
+  /** True if it needs the oven or reheating. */
+  heat: boolean;
 }
 
 export interface Board {

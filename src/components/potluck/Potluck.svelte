@@ -10,6 +10,7 @@
   let editing = $state<{ section: SectionId; id?: string } | null>(null);
   let guest = $state('');
   let dish = $state('');
+  let heat = $state(false);
   let confirmingRemove = $state(false);
   let busy = $state(false);
   let error = $state('');
@@ -27,6 +28,7 @@
     editing = { section, id: entry?.id };
     if (entry) guest = entry.guest;
     dish = entry?.dish ?? '';
+    heat = entry?.heat ?? false;
     confirmingRemove = false;
     error = '';
     saved = null;
@@ -70,9 +72,9 @@
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!editing) return;
-    const fields = { guest, section: editing.section, dish };
+    const fields = { guest, section: editing.section, dish, heat };
     if (editing.id) send('PUT', { id: editing.id, ...fields }, 'Saved. The menu is up to date.');
-    else send('POST', fields, `Thanks, ${guest}! You’re on the menu.`);
+    else send('POST', fields, `Thanks, ${guest.split(' ')[0]}! You’re on the menu.`);
   }
 
   function remove() {
@@ -122,6 +124,10 @@
         required
       />
       <small id="dish-hint">Mention any nuts, dairy or other allergens.</small>
+    </label>
+    <label class="check">
+      <input type="checkbox" bind:checked={heat} />
+      Needs the oven or reheating
     </label>
     <div class="actions">
       <button class="save" disabled={busy}>{busy ? 'Saving…' : editing?.id ? 'Save changes' : 'Add to the menu'}</button>
@@ -175,7 +181,9 @@
                     {@render form()}
                   {:else}
                     <button class="line" onclick={() => openLine(section.id, entry)}>
-                      <span class="dish">{entry.dish}</span>
+                      <span class="dish">
+                        {entry.dish}{#if entry.heat}<small>Needs the oven or reheating</small>{/if}
+                      </span>
                       <span class="dots"></span>
                       <span class="who">{entry.guest}<small class="edit">Edit</small></span>
                     </button>
@@ -368,7 +376,7 @@
     font-weight: 700;
   }
 
-  input,
+  input[type='text'],
   select {
     display: block;
     width: 100%;
@@ -383,9 +391,22 @@
     font-weight: 500;
   }
 
-  input::placeholder {
-    color: var(--muted);
-    font-weight: 400;
+  .check {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .check input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--ink);
   }
 
   .actions,
