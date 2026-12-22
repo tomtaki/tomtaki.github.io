@@ -201,7 +201,7 @@
               {:else if section.open && dishes.length === 0}
                 <li>
                   <div class="spot">
-                    <strong>{section.open.label}</strong>
+                    <span class="tag">{section.open.label}</span>
                     {#if board.open}
                       <button class="link add" onclick={() => openLine(section.id)}>
                         {section.open.add}
@@ -368,8 +368,13 @@
     border: 1.5px dashed var(--ink);
   }
 
-  .spot > strong {
+  .tag {
     display: block;
+    width: fit-content;
+    padding: 0.1rem 0.5rem;
+    background: #dcd5c5;
+    font-size: 0.8rem;
+    font-weight: 500;
   }
 
   .link {
