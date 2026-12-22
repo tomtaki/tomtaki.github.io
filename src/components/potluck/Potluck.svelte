@@ -16,8 +16,11 @@
   let saved = $state<{ section: SectionId; text: string } | null>(null);
 
   const dishesIn = (id: SectionId) => board.entries.filter((e) => e.section === id);
-  const missing = $derived(
-    SECTIONS.filter((s) => s.open?.needed && dishesIn(s.id).length === 0).length,
+  const listed = new Intl.ListFormat('en-US', { type: 'conjunction' });
+  const stillNeeded = $derived(
+    listed.format(
+      SECTIONS.flatMap((s) => (s.needed && dishesIn(s.id).length === 0 ? [s.needed] : [])),
+    ),
   );
 
   async function openLine(section: SectionId, entry?: Entry) {
@@ -68,13 +71,13 @@
     event.preventDefault();
     if (!editing) return;
     const fields = { guest, section: editing.section, dish };
-    if (editing.id) send('PUT', { id: editing.id, ...fields }, 'Your changes are saved.');
-    else send('POST', fields, `Thanks, ${guest}! Your dish is on the menu.`);
+    if (editing.id) send('PUT', { id: editing.id, ...fields }, 'Saved. The menu is up to date.');
+    else send('POST', fields, `Thanks, ${guest}! You’re on the menu.`);
   }
 
   function remove() {
     if (!confirmingRemove) confirmingRemove = true;
-    else send('DELETE', { id: editing?.id }, 'That dish is off the menu.');
+    else send('DELETE', { id: editing?.id }, 'Removed. Add something else any time.');
   }
 
   async function refresh() {
@@ -103,24 +106,25 @@
     <label>
       Your name
       <select id="guest" bind:value={guest} required>
-        <option value="" disabled>Choose your name</option>
+        <option value="" disabled>Pick your name</option>
         {#each board.guests as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     </label>
     <label>
-      Your dish
+      What are you bringing?
       <input
         id="dish"
         type="text"
         bind:value={dish}
         maxlength={DISH_MAX}
-        placeholder="Mention nuts, dairy, etc."
+        aria-describedby="dish-hint"
         autocomplete="off"
         required
       />
+      <small id="dish-hint">Mention any nuts, dairy or other allergens.</small>
     </label>
     <div class="actions">
-      <button class="save" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+      <button class="save" disabled={busy}>{busy ? 'Saving…' : editing?.id ? 'Save changes' : 'Add to the menu'}</button>
       <button type="button" class="quiet" disabled={busy} onclick={closeLine}>Cancel</button>
       {#if editing?.id}
         <button type="button" class="quiet" disabled={busy} onclick={remove}>
@@ -139,16 +143,16 @@
         <h2>The menu</h2>
         <p>
           {#if !board.open}
-            Sign-ups aren’t open here yet. For now, reply all to Tom’s email with the dish you’re
-            bringing.
-          {:else if missing}
-            {missing}
-            {missing === 1 ? 'section still needs' : 'sections still need'} a dish. Tap an open spot to
-            add yours by Tuesday, December 29.
+            Sign-ups open here soon. Until then, reply all to Tom’s email with what you’re bringing.
           {:else}
-            Every section is covered. Tap “Add another” to bring something extra.
+            Here’s what we’re eating so far. Add what you’re bringing by Tuesday, December 29.
           {/if}
         </p>
+        {#if board.open}
+          <p class="needed">
+            {stillNeeded ? `Still needed: ${stillNeeded}.` : 'Every course is covered. Extras are always welcome.'}
+          </p>
+        {/if}
       </header>
 
       {#each SECTIONS as section (section.id)}
@@ -195,7 +199,7 @@
                 </li>
               {:else if board.open}
                 <li><button class="another add" onclick={() => openLine(section.id)}>
-                  Add another<span class="sr"> to {section.label}</span>
+                  Add another {section.another}
                 </button></li>
               {/if}
             </ul>
@@ -222,6 +226,11 @@
     margin: 0.75rem 0 0;
     max-width: 36rem;
     font-size: 1.1rem;
+  }
+
+  header .needed {
+    margin-top: 0.35rem;
+    font-weight: 700;
   }
 
   .course {
@@ -293,6 +302,10 @@
 
   .note {
     margin: -0.65rem 0 0.5rem;
+  }
+
+  #dish-hint {
+    margin-top: 0.4rem;
   }
 
   .edit {
@@ -428,15 +441,6 @@
     margin-top: -1rem;
   }
 
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (max-width: 700px) {
     .dish {
       font-size: 1.1rem;
@@ -444,6 +448,11 @@
 
     .line {
       gap: 0.35rem;
+    }
+
+    .save,
+    .quiet {
+      padding-inline: 0.85rem;
     }
 
     .course,

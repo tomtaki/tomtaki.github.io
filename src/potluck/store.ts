@@ -62,7 +62,7 @@ export function getBoard(): Board {
 function openDir(): string {
   const dir = dataDir();
   if (!dir || guestList().length === 0) {
-    throw new PotluckError(503, 'Sign-ups aren’t open yet.');
+    throw new PotluckError(503, 'Sign-ups aren’t open yet. Reply all to Tom’s email instead.');
   }
   return dir;
 }

@@ -10,7 +10,11 @@ export interface Section {
   /** What Tom and Lindsey are making. */
   ours: { name: string; note?: string }[];
   /** The open spot shown until a guest adds a dish. Leave out if none is needed. */
-  open?: { ask: string; note: string; needed: boolean };
+  open?: { ask: string; note: string };
+  /** How the "Still needed" line names this section. Leave out if it's optional. */
+  needed?: string;
+  /** Finishes "Add another …" once the section has a dish. */
+  another: string;
 }
 
 export const HOSTS = 'Tom & Lindsey';
@@ -20,39 +24,52 @@ export const SECTIONS: Section[] = [
     id: 'appetizers',
     label: 'Appetizers & snacks',
     ours: [{ name: 'Charcuterie board', note: 'Prosciutto and cheese' }],
-    open: { ask: 'A dip or another snack', note: 'At least 1 needed', needed: true },
+    open: { ask: 'A dip or something to snack on', note: 'At least one needed' },
+    needed: 'an appetizer',
+    another: 'appetizer',
   },
   {
     id: 'veg',
-    label: 'Salad & vegetables',
+    label: 'Salads & vegetables',
     ours: [],
-    open: { ask: 'A salad or vegetable dish', note: 'At least 1 needed', needed: true },
+    open: { ask: 'A salad or vegetable dish', note: 'At least one needed' },
+    needed: 'a salad or vegetable',
+    another: 'salad or vegetable',
   },
   {
     id: 'protein',
-    label: 'Main protein',
+    label: 'Mains',
     ours: [{ name: 'Honey soy chicken wings' }, { name: 'Miso chili' }],
+    another: 'main',
   },
   {
     id: 'sides',
     label: 'Sides',
     ours: [{ name: 'Mashed potatoes' }],
-    open: { ask: 'Rolls, pasta salad or another starch', note: 'At least 1 needed', needed: true },
+    open: { ask: 'Rolls, pasta salad or another starch', note: 'At least one needed' },
+    needed: 'a side',
+    another: 'side',
   },
   {
     id: 'dessert',
-    label: 'Dessert',
+    label: 'Desserts',
     ours: [],
-    open: { ask: 'Any dessert', note: 'At least 1 needed', needed: true },
+    open: { ask: 'Something sweet', note: 'At least one needed' },
+    needed: 'a dessert',
+    another: 'dessert',
   },
   {
     id: 'drinks',
     label: 'Drinks',
     ours: [
-      { name: 'White Russians', note: 'Contains alcohol and dairy, no virgin version' },
+      {
+        name: 'White Russians',
+        note: 'Lindsey’s signature cocktail. Vodka, coffee liqueur and cream, so grown-ups only.',
+      },
       { name: 'Water and seltzer' },
     ],
-    open: { ask: 'Wine', note: 'Optional, if you’d like some', needed: false },
+    open: { ask: 'Wine, if you’d like some', note: 'Optional' },
+    another: 'drink',
   },
 ];
 

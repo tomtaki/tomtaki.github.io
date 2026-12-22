@@ -21,7 +21,7 @@ Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
 
 const title = 'New Year’s Day potluck';
-const description = 'Friday, January 1, 2 to 8pm. See the menu and add the dish you’re bringing.';
+const description = 'Friday, January 1, 2 to 8pm. See the menu and add what you’re bringing.';
 ---
 
 <!doctype html>
@@ -50,7 +50,7 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add the dish 
           <div>
             <p class="date" aria-hidden="true">1.1.27</p>
             <p class="when">Friday, January 1, 2 to 8pm</p>
-            <p>At Tom &amp; Lindsey’s. The address is in your email.</p>
+            <p>Come ring in the new year at Tom &amp; Lindsey’s. The address is in your email invite.</p>
           </div>
           <Toast />
         </div>
@@ -62,24 +62,25 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add the dish 
 
       <section class="details">
         <div class="inner">
-          <h2>Good to know</h2>
+          <h2>Before you come</h2>
           <dl>
             <div>
-              <dt>How much to bring</dt>
-              <dd>Enough for 10 to 12 small servings. There’ll be plenty of dishes.</dd>
+              <dt>How much to make</dt>
+              <dd>About 10 to 12 small servings. With this many dishes, everyone takes a little of each.</dd>
             </div>
             <div>
-              <dt>Ready to serve</dt>
-              <dd>Our oven will be busy, so bring something that doesn’t need it.</dd>
+              <dt>Bring it ready to serve</dt>
+              <dd>Our oven will be busy, so pick something that’s good without reheating.</dd>
             </div>
             <div>
               <dt>Secret New Year’s</dt>
               <dd>
-                Bring a wrapped gift for the person you drew, $35 max. If you haven’t drawn a name on
-                DrawNames yet, please do that soon.
+                Bring a wrapped gift for the person you drew, $35 max. Haven’t drawn a name yet? Look for
+                the email from DrawNames.
               </dd>
             </div>
           </dl>
+          <p class="bye">See you on the 1st!</p>
         </div>
       </section>
     </main>
@@ -198,6 +199,13 @@ const description = 'Friday, January 1, 2 to 8pm. See the menu and add the dish 
 
   dd {
     margin: 0;
+  }
+
+  .bye {
+    margin: 3rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
   }
 
   @media (max-width: 700px) {
