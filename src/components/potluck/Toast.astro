@@ -1,0 +1,43 @@
+---
+// Two coupes meeting, drawn in one line weight.
+const glasses = [
+  { x: 90, turn: 12 },
+  { x: 227, turn: -12 },
+];
+const star = 'M0-13Q1.5-1.5 13 0 1.5 1.5 0 13-1.5 1.5-13 0-1.5-1.5 0-13z';
+---
+
+<svg viewBox="-6 -36 330 262" aria-hidden="true">
+  {
+    glasses.map(({ x, turn }) => (
+      <g transform={`translate(${x} 12) rotate(${turn})`}>
+        <ellipse rx="70" ry="15" />
+        <path d="M-70 0C-63 44-25 58 0 58S63 44 70 0" />
+        <ellipse cy="22" rx="61" ry="12" transform={`rotate(${-turn} 0 22)`} />
+        <path d="M0 58V160M-10 180Q0 176 0 158 0 176 10 180" />
+        <ellipse cy="182" rx="44" ry="10" />
+      </g>
+    ))
+  }
+  <g class="stars">
+    <path d={star} transform="translate(158.5 -14)" />
+    <path d={star} transform="translate(44 58) scale(.7)" />
+    <path d={star} transform="translate(300 176) scale(.7)" />
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .stars {
+    fill: var(--ink);
+    stroke: none;
+  }
+</style>

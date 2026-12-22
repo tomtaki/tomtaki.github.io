@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Toast from '../components/potluck/Toast.astro';
 import Potluck from '../components/potluck/Potluck.svelte';
 import { HOST_MENU, type Board } from '../potluck/menu';
 import { getBoard } from '../potluck/store';
@@ -31,21 +32,28 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#d93a24" />
+    <meta name="theme-color" content="#ece8de" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" />
   </head>
   <body>
-    <header class="hero">
-      <div class="sun" aria-hidden="true"></div>
-      <div class="inner">
-        <h1>New Year’s Day potluck</h1>
-        <p class="when">Friday, January 1, 2 to 8pm</p>
-        <p>At Tom &amp; Lindsey’s. The address is in your email.</p>
+    <header>
+      <div class="title">
+        <h1 class="inner"><span>new year’s day</span> potluck</h1>
+      </div>
+      <div class="field">
+        <div class="inner poster">
+          <div>
+            <p class="date" aria-hidden="true">1.1.27</p>
+            <p class="when">Friday, January 1, 2 to 8pm</p>
+            <p>At Tom &amp; Lindsey’s. The address is in your email.</p>
+          </div>
+          <Toast />
+        </div>
       </div>
     </header>
 
@@ -88,22 +96,23 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
 </html>
 
 <style is:global>
-  /* One fixed festive palette, in light and dark mode alike. */
+  /* Two-colour poster palette, the same in light and dark mode. */
   :root {
-    --red: #d93a24;
-    --gold: #ffc23d;
-    --indigo: #1f2a5c;
-    --bg: #ffffff;
-    --surface: #f2f3f8;
-    --text: #1b2040;
-    --muted: #5a607e;
-    --line: #d5d8e6;
-    --accent: #b92c18;
+    --paper: #ece8de;
+    --red: #d8481f;
+    --ink: #17130f;
+    --green: #1b271f;
+    --bg: var(--paper);
+    --text: var(--ink);
+    --muted: #5c554b;
+    --line: #bdb6a7;
+    --accent: #a5300d;
+    --font-display: 'Outfit', 'Century Gothic', 'Avant Garde', sans-serif;
     color-scheme: light;
   }
 
   .inner {
-    max-width: 68rem;
+    max-width: 72rem;
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
@@ -111,59 +120,75 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
+    text-transform: none;
     line-height: 1;
     margin: 0;
   }
 
   h2 {
-    font-size: clamp(1.9rem, 5vw, 2.5rem);
+    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
   }
 </style>
 
 <style>
-  .hero {
-    position: relative;
-    overflow: hidden;
+  .title {
+    padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  h1 {
+    font-size: clamp(3.3rem, 14.5vw, 10.5rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  /* Outlined lettering. The paper fill sits over the stroke, which hides the
+     seams where the font's own shapes overlap. */
+  h1 span {
+    display: block;
+    font-weight: 400;
+    color: var(--paper);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  .field {
     background: var(--red);
-    color: #fff;
-    padding-block: 3rem 3.25rem;
+    padding-block: clamp(1.5rem, 4vw, 3rem) 1rem;
   }
 
-  .hero .inner {
-    position: relative;
+  .poster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: end;
+    gap: 1.5rem 3rem;
   }
 
-  .hero h1 {
-    font-size: clamp(3.6rem, 13vw, 8rem);
-    line-height: 0.88;
-    max-width: 7.2em;
-  }
-
-  .hero p {
+  .field p {
     margin: 0;
     font-weight: 500;
   }
 
-  .hero .when {
-    font-size: clamp(1.25rem, 3.5vw, 1.6rem);
-    font-weight: 700;
-    margin-top: 1.25rem;
+  .field .date {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 13vw, 9.5rem);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-left: -0.04em;
   }
 
-  .sun {
-    position: absolute;
-    right: max(-4rem, calc(50% - 38rem));
-    bottom: -9rem;
-    width: clamp(17rem, 40vw, 27rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--gold);
+  .field .when {
+    margin-top: 1rem;
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-weight: 700;
   }
 
   .details {
-    background: var(--surface);
+    background: var(--green);
+    color: var(--paper);
     padding-block: 3.5rem 4.5rem;
   }
 
@@ -175,31 +200,34 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
 
   .menu {
     list-style: none;
-    margin: 1.25rem 0 0;
+    margin: 1.5rem 0 0;
     padding: 0;
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .menu li,
+  dt {
+    border-top: 1px solid #55635a;
+    padding-top: 0.65rem;
   }
 
   .menu li {
-    border-top: 1px solid var(--line);
-    padding-block: 0.65rem;
+    padding-bottom: 0.65rem;
   }
 
   .menu small {
     display: block;
     font-size: 0.95rem;
     font-weight: 400;
-    color: var(--muted);
+    color: #bcc4b9;
   }
 
   dl {
-    margin: 1.25rem 0 0;
+    margin: 1.5rem 0 0;
   }
 
   dt {
-    border-top: 1px solid var(--line);
-    padding-top: 0.65rem;
     font-weight: 700;
   }
 
@@ -208,13 +236,9 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
     max-width: 34rem;
   }
 
-  @media (max-width: 600px) {
-    .hero {
-      padding-block: 2.25rem 8rem;
-    }
-
-    .sun {
-      bottom: -11rem;
+  @media (max-width: 700px) {
+    .poster {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

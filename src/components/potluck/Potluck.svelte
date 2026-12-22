@@ -255,9 +255,8 @@
 
 <style>
   .table {
-    background: var(--indigo);
-    color: #fff;
-    padding-block: 3rem 3.5rem;
+    background: var(--red);
+    padding-block: 2.5rem 4rem;
   }
 
   .heading p {
@@ -304,24 +303,14 @@
     font-size: 1.1rem;
   }
 
-  .plates li span:not(.sr),
-  .extras span:not(.sr) {
-    color: #cdd3ee;
-  }
-
-  .open:hover strong,
-  .open.chosen strong {
-    color: var(--gold);
-  }
-
   .open:hover :global(.rim),
   .open.chosen :global(.rim) {
-    stroke: var(--gold);
+    fill: var(--paper);
+    stroke-dasharray: none;
   }
 
   .table :focus-visible {
-    outline-color: var(--gold);
-    border-radius: 6px;
+    outline-color: var(--ink);
   }
 
   .edit {
@@ -329,7 +318,7 @@
     padding: 0 0.75rem;
     background: none;
     border: 0;
-    color: #fff;
+    color: inherit;
     font: inherit;
     font-size: 0.95rem;
     text-decoration: underline;
@@ -338,7 +327,7 @@
   }
 
   .edit:hover {
-    color: var(--gold);
+    text-decoration-thickness: 2px;
   }
 
   h3 {
@@ -351,7 +340,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    border-top: 1px solid #47528a;
+    border-top: 1px solid var(--ink);
     padding-block: 0.3rem;
     overflow-wrap: anywhere;
   }
@@ -393,9 +382,9 @@
     height: 3.25rem;
     margin-top: 0.35rem;
     padding-inline: 0.85rem;
-    border: 2px solid var(--text);
-    border-radius: 8px;
-    background: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    background: #f8f6f0;
     color: var(--text);
     font: inherit;
     font-weight: 500;
@@ -416,7 +405,7 @@
   .quiet {
     min-height: 3.25rem;
     padding-inline: 1.5rem;
-    border-radius: 8px;
+    border-radius: 0;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -424,8 +413,8 @@
 
   .save {
     border: 0;
-    background: var(--red);
-    color: #fff;
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .save:hover {
@@ -433,8 +422,8 @@
   }
 
   .quiet {
-    border: 2px solid var(--line);
-    background: #fff;
+    border: 1.5px solid var(--ink);
+    background: none;
     color: var(--text);
   }
 
