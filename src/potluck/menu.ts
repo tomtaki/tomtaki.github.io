@@ -25,7 +25,7 @@ export const SECTIONS: Section[] = [
   {
     id: 'appetizers',
     label: 'Appetizers & snacks',
-    ours: [{ name: 'Charcuterie board', note: 'Prosciutto and cheese' }],
+    ours: [],
     open: {
       label: 'Needed',
       add: 'Add your appetizer or snack',
