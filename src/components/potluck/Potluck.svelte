@@ -156,7 +156,7 @@
         {#if board.open}
           {#if stillNeeded.length}
             <div class="needed">
-              <strong>Still needed</strong>
+              <h3>Still needed</h3>
               <ul>
                 {#each stillNeeded as item (item)}<li>{item}</li>{/each}
               </ul>
@@ -245,8 +245,9 @@
 
   header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    /* Same columns as the courses below, so the list lines up with the dishes. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    align-items: first baseline;
     gap: 0 3rem;
   }
 
@@ -268,7 +269,10 @@
   }
 
   .needed ul {
-    margin-top: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.75rem;
     padding-left: 1.25rem;
     list-style: disc;
   }
@@ -532,7 +536,11 @@
   @media (max-width: 700px) {
     header {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
+      gap: 1.5rem;
+    }
+
+    .needed ul {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .dish {
