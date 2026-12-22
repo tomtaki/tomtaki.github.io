@@ -11,6 +11,7 @@
   let guest = $state('');
   let dish = $state('');
   let heat = $state(false);
+  let hints = $state<SectionId[]>([]);
   let confirmingRemove = $state(false);
   let busy = $state(false);
   let error = $state('');
@@ -78,6 +79,9 @@
     if (!confirmingRemove) confirmingRemove = true;
     else send('DELETE', { id: editing?.id }, 'Removed. Add something else any time.');
   }
+
+  const toggleHint = (id: SectionId) =>
+    (hints = hints.includes(id) ? hints.filter((h) => h !== id) : [...hints, id]);
 
   async function refresh() {
     // Never move the menu around under someone who is typing.
@@ -207,10 +211,17 @@
                         {section.open.add}
                       </button>
                     {/if}
-                    <details>
-                      <summary>Suggestions</summary>
+                    <button
+                      class="hint"
+                      aria-expanded={hints.includes(section.id)}
+                      aria-controls={`${section.id}-hint`}
+                      onclick={() => toggleHint(section.id)}
+                    >
+                      Suggestions
+                    </button>
+                    <p id={`${section.id}-hint`} hidden={!hints.includes(section.id)}>
                       {section.open.suggestion}
-                    </details>
+                    </p>
                   </div>
                 </li>
               {:else if board.open}
@@ -364,12 +375,19 @@
 
   .spot {
     margin-block: 0.4rem;
-    padding: 0.85rem 1rem 0.5rem;
+    display: grid;
+    grid-template:
+      'tag tag'
+      'add hint'
+      'text text' / 1fr auto;
+    column-gap: 1rem;
+    padding: 0.85rem 1rem 0.35rem;
     border: 1.5px dashed var(--ink);
   }
 
   .tag {
-    display: block;
+    grid-area: tag;
+    align-self: center;
     width: fit-content;
     padding: 0.1rem 0.5rem;
     background: #dcd5c5;
@@ -378,7 +396,7 @@
   }
 
   .link {
-    display: block;
+    grid-area: add;
     min-height: 44px;
     padding: 0;
     border: 0;
@@ -395,26 +413,19 @@
     text-decoration-thickness: 3px;
   }
 
-  details {
-    color: var(--muted);
-    padding-bottom: 0.5rem;
-  }
-
-  summary {
+  .hint {
+    grid-area: hint;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    width: fit-content;
     min-height: 44px;
-    cursor: pointer;
-    list-style: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
   }
 
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary::after {
+  .hint::after {
     content: '';
     width: 0.5rem;
     height: 0.5rem;
@@ -424,9 +435,18 @@
     transform: rotate(45deg);
   }
 
-  details[open] summary::after {
+  .hint[aria-expanded='true']::after {
     margin-top: 0.25rem;
     transform: rotate(225deg);
+  }
+
+  .hint:hover {
+    color: var(--ink);
+  }
+
+  .spot p {
+    grid-area: text;
+    margin: 0 0 0.4rem;
   }
 
   .another {
@@ -546,6 +566,12 @@
 
     .needed ul {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The link needs the full width here, so suggestions sit beside the tag. */
+    .spot {
+      grid-template-areas: 'tag hint' 'add add' 'text text';
+      padding-top: 0.25rem;
     }
 
     .dish {
