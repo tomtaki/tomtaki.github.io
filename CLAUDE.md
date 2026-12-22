@@ -38,6 +38,15 @@ the kit over one-off components. Interactive Svelte parts need a `client:` direc
 - Every live component ships a static fallback so the essay still reads if the
   backend is gone.
 
+## New Year's potluck (`/new-year`)
+A one-off party page, unlisted and `noindex`. Guests claim dishes without signing in.
+- Menu, sections and copy: `src/potluck/menu.ts` and `src/pages/new-year.astro`. Saving: `src/potluck/store.ts`.
+- Sign-ups open only when the Railway service has both a volume (any mount path) and a
+  `POTLUCK_GUESTS` variable (adults' first names, comma-separated). Otherwise the page shows
+  the menu and asks guests to reply by email. `POTLUCK_KIDS` adds kids to the guest list.
+- Dishes are in `potluck.json` on the volume; `potluck-log.jsonl` keeps every change.
+- This repo is public: never commit guest names or the home address.
+
 ## Hosting
 - Railway deploys `master` automatically on every push; that is production.
   Work on a branch and merge when it's ready to go live.

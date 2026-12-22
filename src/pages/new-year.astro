@@ -1,0 +1,353 @@
+---
+import '../styles/global.css';
+import Toast from '../components/potluck/Toast.astro';
+import Potluck from '../components/potluck/Potluck.svelte';
+import type { Board } from '../potluck/menu';
+import { getBoard } from '../potluck/store';
+
+// Rendered on the server so guests see the current dishes straight away. It
+// stands apart from Base.astro: no site navigation, and hidden from search.
+// Never put the home address on this page.
+export const prerender = false;
+
+let board: Board = { open: false, guests: [], kids: [], entries: [] };
+try {
+  board = getBoard();
+} catch (error) {
+  console.error('potluck', error);
+}
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+
+const title = 'New Year’s Day potluck';
+const description = 'Friday, January 1st, 2:00–8:00 p.m. See the menu and add what you’re bringing.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ece8de" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <h1 class="inner"><span>new year’s day</span> potluck</h1>
+      </div>
+      <div class="field">
+        <div class="inner poster">
+          <div>
+            <p class="date">Friday, <br />January 1st</p>
+            <p class="time">2:00–8:00 p.m.</p>
+            <p>
+              Come ring in the new year and celebrate the holidays at Lindsey, Tom &amp; Noah’s.
+            </p>
+          </div>
+          <Toast />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <Potluck client:load initial={board} />
+
+      <section class="know">
+        <div class="inner">
+          <h2>Good to know</h2>
+          <div class="notes">
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path d="M22 98h116M30 98q4 12 16 12h68q12 0 16-12M36 90a44 44 0 0 1 88 0zM52 84a29 29 0 0 1 20-21" />
+                <circle class="line" cx="80" cy="40" r="6" />
+              </svg>
+              <div>
+                <h3>Make 10 to 12 small servings</h3>
+                <p>With this many dishes, everyone takes a little of each.</p>
+              </div>
+            </article>
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path
+                  d="M40 62h80v50H40zM34 46h92v16H34zM73 46v66M87 46v66M80 46C62 46 46 38 52 26s26 2 28 20c2-18 22-32 28-20s-10 20-28 20z"
+                />
+              </svg>
+              <div>
+                <h3>Bring your Secret New Year’s gift</h3>
+                <p>
+                  Wrapped, $35 max, for the person you drew. Haven’t drawn a name yet? Look for the email
+                  from DrawNames.
+                </p>
+              </div>
+            </article>
+            <article>
+              <svg viewBox="0 0 160 130" aria-hidden="true">
+                <circle cx="80" cy="66" r="58" />
+                <path
+                  d="M54 26h52v26a26 26 0 0 1-52 0zM54 32H36q0 26 22 30M106 32h18q0 26-22 30M80 78v18M66 96h28v10H66zM56 106h48v8H56zM80 34l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z"
+                />
+              </svg>
+              <div>
+                <h3>Holiday games are back</h3>
+                <p>We’ll be playing again this year, and there will be prizes.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="guests">
+        <div class="inner">
+          {
+            board.guests.length > 0 && (
+              <>
+                <h2>
+                  Guest list <span>{board.guests.length + board.kids.length}</span>
+                </h2>
+                <h3>Adults</h3>
+                <ul>
+                  {board.guests.map((name) => (
+                    <li>{name}</li>
+                  ))}
+                </ul>
+                {board.kids.length > 0 && (
+                  <>
+                    <h3>Kids</h3>
+                    <ul>
+                      {board.kids.map((name) => (
+                        <li>{name}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </>
+            )
+          }
+          <div class="bye">
+            <h2>See you on the 1st!</h2>
+            <p>If you have any questions, reach out to Tom/Mavo.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* Two-colour poster palette, the same in light and dark mode. */
+  :root {
+    --paper: #ece8de;
+    --red: #d8481f;
+    --ink: #17130f;
+    --green: #1b271f;
+    --bg: var(--paper);
+    --text: var(--ink);
+    --muted: #5c554b;
+    --line: #bdb6a7;
+    --accent: #a5300d;
+    --font-display: 'Outfit', 'Century Gothic', 'Avant Garde', sans-serif;
+    color-scheme: light;
+  }
+
+  .inner {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-transform: none;
+    line-height: 1;
+    margin: 0;
+  }
+
+  h2 {
+    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+</style>
+
+<style>
+  .title {
+    padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  h1 {
+    font-size: clamp(3.3rem, 14.5vw, 10.5rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  /* Outlined lettering. The paper fill sits over the stroke, which hides the
+     seams where the font's own shapes overlap. */
+  h1 span {
+    display: block;
+    font-weight: 400;
+    color: var(--paper);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  .field {
+    background: var(--red);
+    padding-block: clamp(1.5rem, 4vw, 3rem) 1rem;
+  }
+
+  .poster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 1.5rem 3rem;
+  }
+
+  .field p {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .field .date {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .field .time {
+    margin-block: 0.9rem 0.6rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .know {
+    background: #fff;
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 3rem;
+    margin-top: 2rem;
+  }
+
+  article {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  article svg {
+    display: block;
+    width: 9rem;
+    max-width: 100%;
+    margin-left: -0.75rem;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  article circle:not(.line) {
+    fill: var(--red);
+    stroke: none;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  article p {
+    margin: 0.6rem 0 0;
+    font-size: 1.1rem;
+  }
+
+  .guests {
+    background: var(--green);
+    color: var(--paper);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  h2 span {
+    opacity: 0.6;
+  }
+
+  .guests h3 {
+    margin-top: 2rem;
+  }
+
+  /* Never more than five names across. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 2rem;
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  li {
+    border-top: 1px solid #55635a;
+    padding-block: 0.65rem;
+  }
+
+  .bye:not(:first-child) {
+    margin-top: 3.5rem;
+  }
+
+  .bye p {
+    margin: 0.75rem 0 0;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 860px) {
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    article {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+
+    article svg {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .poster {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
