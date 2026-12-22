@@ -83,7 +83,7 @@ export const SECTIONS: Section[] = [
       { name: 'Water and seltzer' },
     ],
     another: 'drink',
-    banner: { title: 'Wine (optional)', text: 'Bring some if you’d like something to drink.' },
+    banner: { title: 'Wine & beer', text: '- feel free to byob' },
   },
 ];
 
