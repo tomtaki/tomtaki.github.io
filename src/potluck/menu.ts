@@ -10,11 +10,13 @@ export interface Section {
   /** What Tom and Lindsey are making. */
   ours: { name: string; note?: string }[];
   /** The open spot shown until a guest adds a dish. Leave out if none is needed. */
-  open?: { label: string; add: string; suggestion: string; alsoAdd?: string };
+  open?: { label: string; add: string; suggestion: string };
   /** How the "Still needed" list names this section. Leave out if it's optional. */
   needed?: string;
   /** Finishes "Add another …" once the section has a dish. */
   another: string;
+  /** A short notice at the end of the section. */
+  banner?: { title: string; text: string };
 }
 
 export const HOSTS = 'Tom & Lindsey';
@@ -80,13 +82,8 @@ export const SECTIONS: Section[] = [
       },
       { name: 'Water and seltzer' },
     ],
-    open: {
-      label: 'Wine (optional)',
-      add: 'Add your alcoholic drink',
-      suggestion: 'Wine, beer or something sparkling',
-      alsoAdd: 'Add another drink',
-    },
     another: 'drink',
+    banner: { title: 'Wine (optional)', text: 'Bring some if you’d like something to drink.' },
   },
 ];
 

@@ -143,14 +143,16 @@
   <div class="inner">
     <div class="menu">
       <header>
-        <h2>The menu</h2>
-        <p>
-          {#if !board.open}
-            Sign-ups open here soon. Until then, reply all to Tom’s email with what you’re bringing.
-          {:else}
-            Add what you’re bringing by Tuesday, December 29th.
-          {/if}
-        </p>
+        <div>
+          <h2>The menu</h2>
+          <p>
+            {#if !board.open}
+              Sign-ups open here soon. Until then, reply all to Tom’s email with what you’re bringing.
+            {:else}
+              Add what you’re bringing by Tuesday, December 29th.
+            {/if}
+          </p>
+        </div>
         {#if board.open}
           {#if stillNeeded.length}
             <div class="needed">
@@ -204,11 +206,6 @@
                       <button class="link add" onclick={() => openLine(section.id)}>
                         {section.open.add}
                       </button>
-                      {#if section.open.alsoAdd}
-                        <button class="link" onclick={() => openLine(section.id)}>
-                          {section.open.alsoAdd}
-                        </button>
-                      {/if}
                     {/if}
                     <details>
                       <summary>Suggestions</summary>
@@ -222,6 +219,9 @@
                 </button></li>
               {/if}
             </ul>
+            {#if section.banner}
+              <p class="banner"><strong>{section.banner.title}</strong> {section.banner.text}</p>
+            {/if}
             <p class="saved" role="status">{saved?.section === section.id ? saved.text : ''}</p>
           </div>
         </section>
@@ -238,7 +238,16 @@
 
   .menu {
     background: var(--paper);
-    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.1rem, 5vw, 4rem);
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+    outline: 1px solid var(--ink);
+    outline-offset: clamp(-1rem, -1.6vw, -0.5rem);
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0 3rem;
   }
 
   header p {
@@ -248,8 +257,14 @@
   }
 
   .needed {
-    margin-top: 1rem;
+    margin: 0;
     font-size: 1.1rem;
+  }
+
+  .banner {
+    margin: 0.6rem 0 0;
+    padding: 0.85rem 1rem;
+    background: #dcd5c5;
   }
 
   .needed ul {
@@ -515,6 +530,11 @@
   }
 
   @media (max-width: 700px) {
+    header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
     .dish {
       font-size: 1.1rem;
     }
