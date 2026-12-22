@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Toast from '../components/potluck/Toast.astro';
 import Potluck from '../components/potluck/Potluck.svelte';
-import { HOST_MENU, type Board } from '../potluck/menu';
+import type { Board } from '../potluck/menu';
 import { getBoard } from '../potluck/store';
 
 // Rendered on the server so guests see the current dishes straight away. It
@@ -21,7 +21,7 @@ Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
 
 const title = 'New Year’s Day potluck';
-const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what you’re bringing.';
+const description = 'Friday, January 1, 2 to 8pm. See the menu and add the dish you’re bringing.';
 ---
 
 <!doctype html>
@@ -61,34 +61,25 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
       <Potluck client:load initial={board} />
 
       <section class="details">
-        <div class="inner columns">
-          <div>
-            <h2>We’re making</h2>
-            <ul class="menu">
-              {
-                HOST_MENU.map((item) => (
-                  <li>
-                    {item.name}
-                    {item.note && <small>{item.note}</small>}
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-          <div>
-            <h2>Good to know</h2>
-            <dl>
+        <div class="inner">
+          <h2>Good to know</h2>
+          <dl>
+            <div>
               <dt>How much to bring</dt>
               <dd>Enough for 10 to 12 small servings. There’ll be plenty of dishes.</dd>
+            </div>
+            <div>
               <dt>Ready to serve</dt>
               <dd>Our oven will be busy, so bring something that doesn’t need it.</dd>
+            </div>
+            <div>
               <dt>Secret New Year’s</dt>
               <dd>
                 Bring a wrapped gift for the person you drew, $35 max. If you haven’t drawn a name on
                 DrawNames yet, please do that soon.
               </dd>
-            </dl>
-          </div>
+            </div>
+          </dl>
         </div>
       </section>
     </main>
@@ -192,48 +183,21 @@ const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what y
     padding-block: 3.5rem 4.5rem;
   }
 
-  .columns {
+  dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: 3rem 4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem 3rem;
+    margin: 1.75rem 0 0;
   }
 
-  .menu {
-    list-style: none;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    font-size: 1.25rem;
-    font-weight: 500;
-  }
-
-  .menu li,
   dt {
     border-top: 1px solid #55635a;
     padding-top: 0.65rem;
-  }
-
-  .menu li {
-    padding-bottom: 0.65rem;
-  }
-
-  .menu small {
-    display: block;
-    font-size: 0.95rem;
-    font-weight: 400;
-    color: #bcc4b9;
-  }
-
-  dl {
-    margin: 1.5rem 0 0;
-  }
-
-  dt {
     font-weight: 700;
   }
 
   dd {
-    margin: 0 0 0.9rem;
-    max-width: 34rem;
+    margin: 0;
   }
 
   @media (max-width: 700px) {

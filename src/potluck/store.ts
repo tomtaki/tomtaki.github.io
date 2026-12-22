@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DISH_MAX, SPOTS, type Board, type Entry, type SpotId } from './menu';
+import { DISH_MAX, SECTIONS, type Board, type Entry, type SectionId } from './menu';
 
 // Dishes are saved in one small JSON file on a Railway volume. Every read and
 // write is synchronous and the site runs as a single process, so two guests
-// can't claim the last spot at once. Without a volume the container's disk is
+// saving at once can't overwrite each other. Without a volume the container's disk is
 // wiped on each deploy, so sign-ups stay closed rather than lose dishes.
 
 const MAX_ENTRIES = 60;
@@ -68,36 +68,26 @@ function openDir(): string {
 }
 
 function parse(input: unknown): Omit<Entry, 'id'> {
-  const { guest, spot, dish } = (input ?? {}) as Record<string, unknown>;
+  const { guest, section, dish } = (input ?? {}) as Record<string, unknown>;
   if (typeof guest !== 'string' || !guestList().includes(guest)) {
     throw new PotluckError(400, 'Pick your name from the list.');
   }
-  if (!SPOTS.some((s) => s.id === spot)) throw new PotluckError(400, 'Pick a spot.');
+  if (!SECTIONS.some((s) => s.id === section)) {
+    throw new PotluckError(400, 'Pick a section of the menu.');
+  }
   const text = typeof dish === 'string' ? dish.replace(/\s+/g, ' ').trim() : '';
   if (!text) throw new PotluckError(400, 'Tell us what you’re bringing.');
   if (text.length > DISH_MAX) {
     throw new PotluckError(400, `Keep it under ${DISH_MAX} characters.`);
   }
-  return { guest, spot: spot as SpotId, dish: text };
-}
-
-function checkRoom(entries: Entry[], spotId: SpotId, ignoreId?: string) {
-  const spot = SPOTS.find((s) => s.id === spotId)!;
-  const taken = entries.filter((e) => e.spot === spotId && e.id !== ignoreId).length;
-  if (spot.count !== null && taken >= spot.count) {
-    throw new PotluckError(
-      409,
-      `${spot.label} was just taken. Pick another spot, or choose “Something else”.`,
-    );
-  }
+  return { guest, section: section as SectionId, dish: text };
 }
 
 export function addEntry(input: unknown): Board {
   const dir = openDir();
   const fields = parse(input);
   const entries = readEntries(dir);
-  if (entries.length >= MAX_ENTRIES) throw new PotluckError(409, 'The table is full!');
-  checkRoom(entries, fields.spot);
+  if (entries.length >= MAX_ENTRIES) throw new PotluckError(409, 'The menu is full!');
   const entry = { id: randomUUID(), ...fields };
   save(dir, [...entries, entry], { action: 'add', entry });
   return getBoard();
@@ -109,7 +99,6 @@ export function updateEntry(id: unknown, input: unknown): Board {
   const entries = readEntries(dir);
   const before = entries.find((e) => e.id === id);
   if (!before) throw new PotluckError(404, 'That dish was already removed.');
-  checkRoom(entries, fields.spot, before.id);
   const entry = { id: before.id, ...fields };
   save(dir, entries.map((e) => (e.id === id ? entry : e)), { action: 'update', before, entry });
   return getBoard();

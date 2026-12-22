@@ -40,7 +40,7 @@ the kit over one-off components. Interactive Svelte parts need a `client:` direc
 
 ## New Year's potluck (`/new-year`)
 A one-off party page, unlisted and `noindex`. Guests claim dishes without signing in.
-- Menu, spots and copy: `src/potluck/menu.ts` and `src/pages/new-year.astro`. Saving: `src/potluck/store.ts`.
+- Menu, sections and copy: `src/potluck/menu.ts` and `src/pages/new-year.astro`. Saving: `src/potluck/store.ts`.
 - Sign-ups open only when the Railway service has both a volume (any mount path) and a
   `POTLUCK_GUESTS` variable (comma-separated first names). Otherwise the page shows the
   menu and asks guests to reply by email.

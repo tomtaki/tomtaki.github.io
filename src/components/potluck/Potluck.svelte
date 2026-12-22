@@ -1,80 +1,48 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { DISH_MAX, SPOTS, type Board, type Entry, type SpotId } from '../../potluck/menu';
-  import Plate from './Plate.svelte';
+  import { DISH_MAX, HOSTS, SECTIONS, type Board, type Entry, type SectionId } from '../../potluck/menu';
 
   let { initial }: { initial: Board } = $props();
 
   // svelte-ignore state_referenced_locally
   let board = $state(initial);
+  // The one line being filled in: a new dish (no id) or a guest's saved one.
+  let editing = $state<{ section: SectionId; id?: string } | null>(null);
   let guest = $state('');
-  let spot = $state<SpotId | ''>('');
   let dish = $state('');
-  let editingId = $state<string | null>(null);
   let confirmingRemove = $state(false);
   let busy = $state(false);
-  let message = $state('');
-  let failed = $state(false);
-  let dishInput: HTMLInputElement | undefined = $state();
-  let guestInput: HTMLSelectElement | undefined = $state();
+  let error = $state('');
+  let saved = $state<{ section: SectionId; text: string } | null>(null);
 
-  const limited = SPOTS.filter((s) => s.count !== null);
-  // One plate per place on the table: a claimed one holds its dish.
-  const plates = $derived(
-    limited.flatMap((s) => {
-      const taken = board.entries.filter((e) => e.spot === s.id);
-      return Array.from({ length: Math.max(s.count!, taken.length) }, (_, i) => ({
-        key: `${s.id}-${i}`,
-        spot: s,
-        entry: taken[i] as Entry | undefined,
-      }));
-    }),
+  const dishesIn = (id: SectionId) => board.entries.filter((e) => e.section === id);
+  const missing = $derived(
+    SECTIONS.filter((s) => s.open?.needed && dishesIn(s.id).length === 0).length,
   );
-  const extras = $derived(board.entries.filter((e) => e.spot === 'other'));
-  const openCount = $derived(plates.filter((p) => !p.entry).length);
-  const isFull = (id: SpotId) => {
-    const s = SPOTS.find((x) => x.id === id)!;
-    const taken = board.entries.filter((e) => e.spot === id && e.id !== editingId).length;
-    return s.count !== null && taken >= s.count;
-  };
 
-  async function focusForm() {
+  async function openLine(section: SectionId, entry?: Entry) {
+    editing = { section, id: entry?.id };
+    if (entry) guest = entry.guest;
+    dish = entry?.dish ?? '';
+    confirmingRemove = false;
+    error = '';
+    saved = null;
     await tick();
-    const target = guest ? dishInput : guestInput;
-    target?.focus({ preventScroll: true });
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document
-      .getElementById('claim')
-      ?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById(guest ? 'dish' : 'guest')?.focus();
   }
 
-  function claim(id: SpotId) {
-    if (editingId) resetForm();
-    spot = id;
-    message = '';
-    focusForm();
-  }
-
-  function edit(entry: Entry) {
-    editingId = entry.id;
-    guest = entry.guest;
-    spot = entry.spot;
-    dish = entry.dish;
-    confirmingRemove = false;
-    message = '';
-    focusForm();
-  }
-
-  function resetForm() {
-    editingId = null;
-    confirmingRemove = false;
-    spot = '';
-    dish = '';
+  async function closeLine() {
+    const section = editing?.section;
+    editing = null;
+    await tick();
+    document.querySelector<HTMLElement>(`#${section} .add`)?.focus();
   }
 
   async function send(method: 'POST' | 'PUT' | 'DELETE', body: object, done: string) {
+    if (!editing) return;
+    const { section } = editing;
     busy = true;
-    message = '';
+    error = '';
     try {
       const response = await fetch('/api/potluck', {
         method,
@@ -84,18 +52,13 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       board = result;
-      resetForm();
-      failed = false;
-      message = done;
-    } catch (error) {
-      failed = true;
-      message =
-        error instanceof TypeError || error instanceof SyntaxError
+      await closeLine();
+      saved = { section, text: done };
+    } catch (problem) {
+      error =
+        problem instanceof TypeError || problem instanceof SyntaxError
           ? 'That didn’t save. Check your connection and try again.'
-          : (error as Error).message;
-      // Someone may have taken the spot meanwhile, so show the latest board.
-      busy = false;
-      refresh();
+          : (problem as Error).message;
     } finally {
       busy = false;
     }
@@ -103,22 +66,23 @@
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    const fields = { guest, spot, dish };
-    if (editingId) send('PUT', { id: editingId, ...fields }, 'Your changes are saved.');
-    else send('POST', fields, `Thanks, ${guest}! Your dish is on the table.`);
+    if (!editing) return;
+    const fields = { guest, section: editing.section, dish };
+    if (editing.id) send('PUT', { id: editing.id, ...fields }, 'Your changes are saved.');
+    else send('POST', fields, `Thanks, ${guest}! Your dish is on the menu.`);
   }
 
   function remove() {
     if (!confirmingRemove) confirmingRemove = true;
-    else send('DELETE', { id: editingId }, 'Removed. That spot is open again.');
+    else send('DELETE', { id: editing?.id }, 'That dish is off the menu.');
   }
 
   async function refresh() {
-    if (busy || document.hidden) return;
+    // Never move the menu around under someone who is typing.
+    if (editing || busy || document.hidden) return;
     try {
       const response = await fetch('/api/potluck');
-      // A save that started meanwhile has newer data than this answer.
-      if (response.ok && !busy) board = await response.json();
+      if (response.ok && !editing && !busy) board = await response.json();
     } catch {
       // Offline: keep showing what we have.
     }
@@ -134,134 +98,148 @@
   });
 </script>
 
-<section class="table">
-  <div class="inner">
-    <div class="heading">
-      <h2>What’s on the table</h2>
-      <p>
-        {#if !board.open}
-          Here’s what would round out the meal.
-        {:else if openCount}
-          {openCount} {openCount === 1 ? 'spot' : 'spots'} left. Tap a plate to claim one.
-        {:else}
-          Every spot is covered. Extras are still welcome.
-        {/if}
-      </p>
+{#snippet form()}
+  <form onsubmit={submit}>
+    <label>
+      Your name
+      <select id="guest" bind:value={guest} required>
+        <option value="" disabled>Choose your name</option>
+        {#each board.guests as name (name)}<option value={name}>{name}</option>{/each}
+      </select>
+    </label>
+    <label>
+      Your dish
+      <input
+        id="dish"
+        type="text"
+        bind:value={dish}
+        maxlength={DISH_MAX}
+        placeholder="Mention nuts, dairy, etc."
+        autocomplete="off"
+        required
+      />
+    </label>
+    <div class="actions">
+      <button class="save" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+      <button type="button" class="quiet" disabled={busy} onclick={closeLine}>Cancel</button>
+      {#if editing?.id}
+        <button type="button" class="quiet" disabled={busy} onclick={remove}>
+          {confirmingRemove ? 'Yes, remove it' : 'Remove'}
+        </button>
+      {/if}
     </div>
+    <p class="error" role="alert">{error}</p>
+  </form>
+{/snippet}
 
-    <ul class="plates">
-      {#each plates as plate (plate.key)}
-        <li>
-          {#if plate.entry}
-            {@const entry = plate.entry}
-            <Plate kind={plate.spot.id} filled />
-            <strong>{entry.dish}</strong>
-            <span>{entry.guest}</span>
-            <button class="edit" onclick={() => edit(entry)}>
-              Edit<span class="sr"> {entry.dish}, from {entry.guest}</span>
-            </button>
-          {:else if board.open}
-            <button
-              class="open"
-              class:chosen={spot === plate.spot.id && !editingId}
-              onclick={() => claim(plate.spot.id)}
-            >
-              <Plate kind={plate.spot.id} claimable />
-              <strong>{plate.spot.label}</strong>
-              <span>{plate.spot.hint}</span>
-            </button>
-          {:else}
-            <Plate kind={plate.spot.id} />
-            <strong>{plate.spot.label}</strong>
-            <span>{plate.spot.hint}</span>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-
-    {#if extras.length}
-      <h3>Also coming</h3>
-      <ul class="extras">
-        {#each extras as entry (entry.id)}
-          <li>
-            <div><strong>{entry.dish}</strong> <span>{entry.guest}</span></div>
-            <button class="edit" onclick={() => edit(entry)}>
-              Edit<span class="sr"> {entry.dish}, from {entry.guest}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
-</section>
-
-<section class="claim" id="claim">
+<section class="field">
   <div class="inner">
-    {#if board.open}
-      <h2>{editingId ? 'Change this dish' : 'What are you bringing?'}</h2>
-      <p class="by">
-        {editingId ? 'Update it, or remove it to open the spot again.' : 'Please add yours by Tuesday, December 29.'}
-      </p>
-      <form onsubmit={submit}>
-        <label>
-          Your name
-          <select bind:value={guest} bind:this={guestInput} required>
-            <option value="" disabled>Choose your name</option>
-            {#each board.guests as name (name)}<option value={name}>{name}</option>{/each}
-          </select>
-        </label>
-        <label>
-          Spot
-          <select bind:value={spot} required>
-            <option value="" disabled>Choose a spot</option>
-            {#each SPOTS as s (s.id)}
-              <option value={s.id} disabled={isFull(s.id)}>
-                {s.label}{isFull(s.id) ? ' (covered)' : ''}
-              </option>
-            {/each}
-          </select>
-        </label>
-        <label class="wide">
-          Your dish
-          <input
-            type="text"
-            bind:value={dish}
-            bind:this={dishInput}
-            maxlength={DISH_MAX}
-            placeholder="Mention nuts, dairy, etc."
-            autocomplete="off"
-            required
-          />
-        </label>
-        <div class="actions">
-          <button class="save" disabled={busy}>
-            {busy ? 'Saving…' : editingId ? 'Save changes' : 'Add my dish'}
-          </button>
-          {#if editingId}
-            <button type="button" class="quiet" disabled={busy} onclick={remove}>
-              {confirmingRemove ? 'Yes, remove it' : 'Remove'}
-            </button>
-            <button type="button" class="quiet" disabled={busy} onclick={resetForm}>Cancel</button>
+    <div class="menu">
+      <header>
+        <h2>The menu</h2>
+        <p>
+          {#if !board.open}
+            Sign-ups aren’t open here yet. For now, reply all to Tom’s email with the dish you’re
+            bringing.
+          {:else if missing}
+            {missing}
+            {missing === 1 ? 'section still needs' : 'sections still need'} a dish. Tap an open spot to
+            add yours by Tuesday, December 29.
+          {:else}
+            Every section is covered. Tap “Add another” to bring something extra.
           {/if}
-        </div>
-      </form>
-    {:else}
-      <h2>Sign-ups aren’t open here yet</h2>
-      <p class="by">For now, reply all to Tom’s email with the dish you’re bringing.</p>
-    {/if}
-    <p class="message" class:failed role="status">{message}</p>
+        </p>
+      </header>
+
+      {#each SECTIONS as section (section.id)}
+        {@const dishes = dishesIn(section.id)}
+        <section class="course" id={section.id}>
+          <h3>{section.label}</h3>
+          <div>
+            <ul>
+              {#each section.ours as item (item.name)}
+                <li class="line">
+                  <span class="dish">{item.name}</span>
+                  <span class="dots"></span>
+                  <span class="who">{HOSTS}</span>
+                </li>
+                {#if item.note}<li class="note"><small>{item.note}</small></li>{/if}
+              {/each}
+              {#each dishes as entry (entry.id)}
+                <li>
+                  {#if editing?.id === entry.id}
+                    {@render form()}
+                  {:else}
+                    <button class="line" onclick={() => openLine(section.id, entry)}>
+                      <span class="dish">{entry.dish}</span>
+                      <span class="dots"></span>
+                      <span class="who">{entry.guest}<small class="edit">Edit</small></span>
+                    </button>
+                  {/if}
+                </li>
+              {/each}
+              {#if editing && !editing.id && editing.section === section.id}
+                <li>{@render form()}</li>
+              {:else if section.open && dishes.length === 0}
+                <li>
+                  {#if board.open}
+                    <button class="spot add" onclick={() => openLine(section.id)}>
+                      <span>{section.open.ask}<small>{section.open.note}</small></span>
+                      <strong>Add yours</strong>
+                    </button>
+                  {:else}
+                    <div class="spot">
+                      <span>{section.open.ask}<small>{section.open.note}</small></span>
+                    </div>
+                  {/if}
+                </li>
+              {:else if board.open}
+                <li><button class="another add" onclick={() => openLine(section.id)}>
+                  Add another<span class="sr"> to {section.label}</span>
+                </button></li>
+              {/if}
+            </ul>
+            <p class="saved" role="status">{saved?.section === section.id ? saved.text : ''}</p>
+          </div>
+        </section>
+      {/each}
+    </div>
   </div>
 </section>
 
 <style>
-  .table {
+  .field {
     background: var(--red);
-    padding-block: 2.5rem 4rem;
+    padding-block: 2rem clamp(2.5rem, 6vw, 5rem);
   }
 
-  .heading p {
-    margin: 0.5rem 0 0;
-    font-size: 1.15rem;
+  .menu {
+    background: var(--paper);
+    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.1rem, 5vw, 4rem);
+  }
+
+  header p {
+    margin: 0.75rem 0 0;
+    max-width: 36rem;
+    font-size: 1.1rem;
+  }
+
+  .course {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 0.75rem 3rem;
+    margin-top: 2.25rem;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 1.1rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   ul {
@@ -270,122 +248,124 @@
     padding: 0;
   }
 
-  .plates {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2.5rem 1.5rem;
-    margin-top: 2.25rem;
-  }
-
-  .plates li,
-  .open {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .open {
-    width: 100%;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
+  button {
     font: inherit;
-    line-height: 1.35;
+    color: inherit;
     cursor: pointer;
   }
 
-  .plates strong {
-    margin-top: 0.8rem;
-    font-size: 1.1rem;
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    line-height: 1.35;
   }
 
-  .open:hover :global(.rim),
-  .open.chosen :global(.rim) {
-    fill: var(--paper);
-    stroke-dasharray: none;
+  .dish {
+    font-size: 1.2rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
-  .table :focus-visible {
-    outline-color: var(--ink);
+  .dots {
+    flex: 1 1 1.25rem;
+    min-width: 1.25rem;
+    border-bottom: 2px dotted var(--muted);
+  }
+
+  .who {
+    flex: none;
+    text-align: right;
+  }
+
+  small {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .note {
+    margin: -0.65rem 0 0.5rem;
   }
 
   .edit {
-    min-height: 44px;
-    padding: 0 0.75rem;
-    background: none;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    font-size: 0.95rem;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    cursor: pointer;
   }
 
-  .edit:hover {
-    text-decoration-thickness: 2px;
+  .line:hover .edit,
+  .another:hover {
+    color: var(--accent);
   }
 
-  h3 {
-    margin: 2.5rem 0 0.5rem;
-    font-size: 1.15rem;
-  }
-
-  .extras li {
+  .spot {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid var(--ink);
-    padding-block: 0.3rem;
-    overflow-wrap: anywhere;
+    width: 100%;
+    margin-block: 0.4rem;
+    padding: 0.85rem 1rem;
+    border: 1.5px dashed var(--ink);
+    background: none;
+    text-align: left;
+    font-size: 1.1rem;
+    line-height: 1.35;
   }
 
-  .extras strong {
-    margin-right: 0.5rem;
+  .spot strong {
+    flex: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .claim {
-    padding-block: 3rem 2.5rem;
+  button.spot:hover {
+    background: #f8f6f0;
+    border-style: solid;
   }
 
-  .by {
-    margin: 0.5rem 0 0;
-    color: var(--muted);
+  .another {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   form {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    max-width: 44rem;
-    margin-top: 1.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 1rem;
+    margin-block: 0.4rem;
+    padding: 1rem;
+    border: 1.5px solid var(--ink);
+    background: #f8f6f0;
   }
 
   label {
     font-weight: 700;
   }
 
-  .wide,
-  .actions {
-    grid-column: 1 / -1;
-  }
-
   input,
   select {
     display: block;
     width: 100%;
-    height: 3.25rem;
-    margin-top: 0.35rem;
-    padding-inline: 0.85rem;
+    height: 3rem;
+    margin-top: 0.3rem;
+    padding-inline: 0.75rem;
     border: 1.5px solid var(--ink);
     border-radius: 0;
-    background: #f8f6f0;
-    color: var(--text);
+    background: #fff;
+    color: var(--ink);
     font: inherit;
     font-weight: 500;
   }
@@ -395,24 +375,27 @@
     font-weight: 400;
   }
 
+  .actions,
+  .error {
+    grid-column: 1 / -1;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.6rem;
   }
 
   .save,
   .quiet {
-    min-height: 3.25rem;
-    padding-inline: 1.5rem;
-    border-radius: 0;
-    font: inherit;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    border: 1.5px solid var(--ink);
+    background: none;
     font-weight: 700;
-    cursor: pointer;
   }
 
   .save {
-    border: 0;
     background: var(--ink);
     color: var(--paper);
   }
@@ -421,25 +404,28 @@
     background: var(--accent);
   }
 
-  .quiet {
-    border: 1.5px solid var(--ink);
-    background: none;
-    color: var(--text);
-  }
-
   button:disabled {
     opacity: 0.6;
     cursor: default;
   }
 
-  .message {
-    min-height: 1.6em;
-    margin: 1rem 0 0;
+  .error,
+  .saved {
+    margin: 0;
     font-weight: 700;
   }
 
-  .message.failed {
+  .error {
     color: var(--accent);
+  }
+
+  .error:empty,
+  .saved:empty {
+    height: 0;
+  }
+
+  .error:empty {
+    margin-top: -1rem;
   }
 
   .sr {
@@ -452,10 +438,15 @@
   }
 
   @media (max-width: 700px) {
-    .plates {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .dish {
+      font-size: 1.1rem;
     }
 
+    .line {
+      gap: 0.35rem;
+    }
+
+    .course,
     form {
       grid-template-columns: minmax(0, 1fr);
     }
