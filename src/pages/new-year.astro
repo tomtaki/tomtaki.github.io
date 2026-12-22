@@ -1,0 +1,220 @@
+---
+import '../styles/global.css';
+import Potluck from '../components/potluck/Potluck.svelte';
+import { HOST_MENU, type Board } from '../potluck/menu';
+import { getBoard } from '../potluck/store';
+
+// Rendered on the server so guests see the current dishes straight away. It
+// stands apart from Base.astro: no site navigation, and hidden from search.
+// Never put the home address on this page.
+export const prerender = false;
+
+let board: Board = { open: false, guests: [], entries: [] };
+try {
+  board = getBoard();
+} catch (error) {
+  console.error('potluck', error);
+}
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+
+const title = 'New Year’s Day potluck';
+const description = 'Friday, January 1, 2 to 8pm. Pick a spot and tell us what you’re bringing.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#d93a24" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="inner">
+        <h1>New Year’s Day potluck</h1>
+        <p class="when">Friday, January 1, 2 to 8pm</p>
+        <p>At Tom &amp; Lindsey’s. The address is in your email.</p>
+      </div>
+    </header>
+
+    <main>
+      <Potluck client:load initial={board} />
+
+      <section class="details">
+        <div class="inner columns">
+          <div>
+            <h2>We’re making</h2>
+            <ul class="menu">
+              {
+                HOST_MENU.map((item) => (
+                  <li>
+                    {item.name}
+                    {item.note && <small>{item.note}</small>}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h2>Good to know</h2>
+            <dl>
+              <dt>How much to bring</dt>
+              <dd>Enough for 10 to 12 small servings. There’ll be plenty of dishes.</dd>
+              <dt>Ready to serve</dt>
+              <dd>Our oven will be busy, so bring something that doesn’t need it.</dd>
+              <dt>Secret New Year’s</dt>
+              <dd>
+                Bring a wrapped gift for the person you drew, $35 max. If you haven’t drawn a name on
+                DrawNames yet, please do that soon.
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* One fixed festive palette, in light and dark mode alike. */
+  :root {
+    --red: #d93a24;
+    --gold: #ffc23d;
+    --indigo: #1f2a5c;
+    --bg: #ffffff;
+    --surface: #f2f3f8;
+    --text: #1b2040;
+    --muted: #5a607e;
+    --line: #d5d8e6;
+    --accent: #b92c18;
+    color-scheme: light;
+  }
+
+  .inner {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1;
+    margin: 0;
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
+  }
+</style>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--red);
+    color: #fff;
+    padding-block: 3rem 3.25rem;
+  }
+
+  .hero .inner {
+    position: relative;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.6rem, 13vw, 8rem);
+    line-height: 0.88;
+    max-width: 7.2em;
+  }
+
+  .hero p {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .hero .when {
+    font-size: clamp(1.25rem, 3.5vw, 1.6rem);
+    font-weight: 700;
+    margin-top: 1.25rem;
+  }
+
+  .sun {
+    position: absolute;
+    right: max(-4rem, calc(50% - 38rem));
+    bottom: -9rem;
+    width: clamp(17rem, 40vw, 27rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .details {
+    background: var(--surface);
+    padding-block: 3.5rem 4.5rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 3rem 4rem;
+  }
+
+  .menu {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .menu li {
+    border-top: 1px solid var(--line);
+    padding-block: 0.65rem;
+  }
+
+  .menu small {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  dl {
+    margin: 1.25rem 0 0;
+  }
+
+  dt {
+    border-top: 1px solid var(--line);
+    padding-top: 0.65rem;
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0 0 0.9rem;
+    max-width: 34rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero {
+      padding-block: 2.25rem 8rem;
+    }
+
+    .sun {
+      bottom: -11rem;
+    }
+  }
+</style>
