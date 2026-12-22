@@ -160,7 +160,7 @@
         {#if board.open}
           {#if stillNeeded.length}
             <div class="needed">
-              <h3>Still needed</h3>
+              <h3 class="tag">Still needed</h3>
               <ul>
                 {#each stillNeeded as item (item)}<li>{item}</li>{/each}
               </ul>
@@ -386,13 +386,19 @@
   }
 
   .tag {
-    grid-area: tag;
-    align-self: center;
     width: fit-content;
     padding: 0.1rem 0.5rem;
     background: #dcd5c5;
+    font-family: inherit;
     font-size: 0.8rem;
     font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+
+  .spot .tag {
+    grid-area: tag;
+    align-self: center;
   }
 
   .link {
